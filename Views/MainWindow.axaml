@@ -1,0 +1,13 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:views="clr-namespace:SerbChat.Views"
+        xmlns:viewModels="clr-namespace:SerbChat.ViewModels"
+        x:Class="SerbChat.Views.MainWindow"
+        x:DataType="viewModels:MainWindowViewModel"
+        Width="800" Height="500"
+        Title="SerbChat">
+    <Grid ColumnDefinitions="*, *" Margin="5">
+        <views:ChatPanel DataContext="{Binding LeftChat}" Grid.Column="0" Margin="5" />
+        <views:ChatPanel DataContext="{Binding RightChat}" Grid.Column="1" Margin="5" />
+    </Grid>
+</Window>

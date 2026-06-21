@@ -20,6 +20,8 @@ public partial class ChatPanelViewModel : ViewModelBase
     [ObservableProperty] 
     [NotifyCanExecuteChangedFor(nameof(SendCommand))]
     private string _inputText = "";
+
+    public bool IsOverLimit => !string.IsNullOrEmpty(InputText) && InputText.Length > 300;
     
     [ObservableProperty] private bool _isOtherTyping;
     private CancellationTokenSource _typingCts;
@@ -43,6 +45,8 @@ public partial class ChatPanelViewModel : ViewModelBase
 
     partial void OnInputTextChanged(string value)
     {
+        OnPropertyChanged(nameof(IsOverLimit));
+        
         if (string.IsNullOrEmpty(value))
             return;
 

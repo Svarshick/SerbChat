@@ -1,4 +1,6 @@
+using System;
 using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
 using SerbChat.Models;
 
 namespace SerbChat.ViewModels;
@@ -14,7 +16,7 @@ public partial class MessageViewModel : ViewModelBase
 {
     [ObservableProperty] private MessageModel _message;
     [ObservableProperty] private bool _isMine;
-    
+
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(IsPending))]
     [NotifyPropertyChangedFor(nameof(IsSent))]
@@ -30,5 +32,11 @@ public partial class MessageViewModel : ViewModelBase
         _message = message;
         _isMine = isMine;
         _status = status;
+    }
+
+    [RelayCommand]
+    private void OpenLink(string url)
+    {
+        Console.WriteLine($"goes by the link: {url}");
     }
 }

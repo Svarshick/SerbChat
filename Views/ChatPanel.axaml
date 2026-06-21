@@ -2,6 +2,7 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:other="clr-namespace:SerbChat.Other"
              xmlns:viewModels="clr-namespace:SerbChat.ViewModels"
              mc:Ignorable="d" d:DesignWidth="400" d:DesignHeight="500"
              x:Class="SerbChat.Views.ChatPanel"
@@ -53,8 +54,9 @@
                             Classes.Sent="{Binding IsSent}"
                             Classes.Failed="{Binding IsFailed}">
                         <StackPanel>
-                            <TextBlock Classes="Sender" Text="{Binding Message.Sender.Name}" />
-                            <TextBlock Classes="Body" Text="{Binding Message.Text}" />
+                            <TextBlock Classes="Body" 
+           other:Linkifier.Text="{Binding Message.Text}"
+           other:Linkifier.Command="{Binding OpenLinkCommand}" />
                             <TextBlock Classes="Time" Text="{Binding Message.Time, StringFormat=\{0:HH:mm\}}" />
                         </StackPanel>
                     </Border>

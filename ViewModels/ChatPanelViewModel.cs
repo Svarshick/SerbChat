@@ -71,15 +71,14 @@ public partial class ChatPanelViewModel : ViewModelBase
         {
         }
     }
-    
+
     private async Task SendAsync()
     {
-        if (!CanSend()) 
+        if (!CanSend())
             return;
 
         var text = InputText;
         InputText = "";
-        text = LinkHelper.ConvertLinks(text);
 
         var myMsg = new MessageModel { Sender = _myUser, Text = text, Time = DateTime.Now };
         var msgItem = new MessageViewModel(myMsg, true, MessageStatus.Pending);
@@ -95,7 +94,7 @@ public partial class ChatPanelViewModel : ViewModelBase
             msgItem.Status = MessageStatus.Failed;
         }
     }
-    
+
     private void OnMessageReceived(object? sender, MessageModel msg)
     {
          if (msg.Sender.Id != OtherUser.Id) 

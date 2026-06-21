@@ -4,10 +4,18 @@
         xmlns:viewModels="clr-namespace:SerbChat.ViewModels"
         x:Class="SerbChat.Views.MainWindow"
         x:DataType="viewModels:MainWindowViewModel"
-        Width="800" Height="500"
-        Title="SerbChat">
-    <Grid ColumnDefinitions="*, *" Margin="5">
-        <views:ChatPanel DataContext="{Binding LeftChat}" Grid.Column="0" Margin="5" />
-        <views:ChatPanel DataContext="{Binding RightChat}" Grid.Column="1" Margin="5" />
+        Width="860" Height="560"
+        Title="SerbChat"
+        Background="#F1F5F9">
+    <Grid ColumnDefinitions="*, *" Margin="12">
+        <views:ChatPanel DataContext="{Binding LeftChat}" 
+                         Grid.Column="0" 
+                         Margin="8" 
+                         Classes="BlueTheme" />
+        
+        <views:ChatPanel DataContext="{Binding RightChat}" 
+                         Grid.Column="1" 
+                         Margin="8" 
+                         Classes="DarkTheme" />
     </Grid>
 </Window>

@@ -9,90 +9,200 @@
              x:DataType="viewModels:ChatPanelViewModel">
     
     <UserControl.Resources>
-        <SolidColorBrush x:Key="ChatBackgroundBrush" Color="DarkGray" />
-        <SolidColorBrush x:Key="HeaderBackgroundBrush" Color="DimGray" />
+        <!-- Default Fallback Theme (Soft Light/Gray Accent) -->
+        <SolidColorBrush x:Key="PanelBorder" Color="#E2E8F0" />
+        <SolidColorBrush x:Key="HeaderBg" Color="#FFFFFF" />
+        <SolidColorBrush x:Key="HeaderBorder" Color="#E2E8F0" />
+        <SolidColorBrush x:Key="HeaderText" Color="#0F172A" />
+        <SolidColorBrush x:Key="FooterBg" Color="#FFFFFF" />
+        <SolidColorBrush x:Key="FooterBorder" Color="#E2E8F0" />
         
-        <SolidColorBrush x:Key="PendingBgBrush" Color="#CCCCCC" />
-        <SolidColorBrush x:Key="PendingBorderBrush" Color="#A0A0A0" />
+        <SolidColorBrush x:Key="TypingBg" Color="#FFFFFF" />
+        <SolidColorBrush x:Key="TypingBorder" Color="#E2E8F0" />
+        <SolidColorBrush x:Key="TypingText" Color="#64748B" />
 
-        <SolidColorBrush x:Key="MineSentBgBrush" Color="White" />
-        <SolidColorBrush x:Key="MineSentBorderBrush" Color="#D9D9D9" />
+        <SolidColorBrush x:Key="ChatFeedBg" Color="#F8FAFC" />
 
-        <SolidColorBrush x:Key="OtherSentBgBrush" Color="#EAEAEA" />
-        <SolidColorBrush x:Key="OtherSentBorderBrush" Color="#D0D0D0" />
+        <SolidColorBrush x:Key="MineBg" Color="#3B82F6" />
+        <SolidColorBrush x:Key="MineBorder" Color="#2563EB" />
+        <SolidColorBrush x:Key="MineText" Color="#FFFFFF" />
+        <SolidColorBrush x:Key="MineTimeText" Color="#93C5FD" />
 
-        <SolidColorBrush x:Key="MineFailedBgBrush" Color="#FFE8E8" />
-        <SolidColorBrush x:Key="MineFailedBorderBrush" Color="#FCA5A5" />
+        <SolidColorBrush x:Key="OtherBg" Color="#FFFFFF" />
+        <SolidColorBrush x:Key="OtherBorder" Color="#E2E8F0" />
+        <SolidColorBrush x:Key="OtherText" Color="#0F172A" />
+        <SolidColorBrush x:Key="OtherTimeText" Color="#64748B" />
+
+        <SolidColorBrush x:Key="PendingBg" Color="#94A3B8" />
+        <SolidColorBrush x:Key="PendingBorder" Color="#64748B" />
+        <SolidColorBrush x:Key="PendingText" Color="#FFFFFF" />
+
+        <SolidColorBrush x:Key="FailedBg" Color="#FEE2E2" />
+        <SolidColorBrush x:Key="FailedBorder" Color="#EF4444" />
+        <SolidColorBrush x:Key="FailedText" Color="#991B1B" />
     </UserControl.Resources>
 
-    <Grid RowDefinitions="Auto, Auto, *, Auto">
-        <Border Grid.Row="0" 
-                Background="{StaticResource HeaderBackgroundBrush}" 
-                Padding="10,8"
-                CornerRadius="4,4,0,0">
-            <TextBlock Text="{Binding OtherUser.Name}" FontWeight="Bold" />
-        </Border>
-
-        <TextBlock Grid.Row="1"
-                   Text="Typing..." 
-                   IsVisible="{Binding IsOtherTyping}"
-                   Margin="12,6,0,6" 
-                   Foreground="Gray" 
-                   FontSize="12" />
+    <!-- The monolith wrapper with rounded corners and subtle shadow -->
+    <Border BorderBrush="{DynamicResource PanelBorder}" 
+            BorderThickness="1" 
+            CornerRadius="12" 
+            Background="{DynamicResource ChatFeedBg}" 
+            ClipToBounds="True"
+            BoxShadow="0 4 12 rgba(0, 0, 0, 0.06)">
         
-        <ListBox Grid.Row="2" 
-                 Classes="ChatFeed"
-                 ItemsSource="{Binding Messages}" 
-                 Margin="8,0,8,8"
-                 Background="{StaticResource ChatBackgroundBrush}"
-                 BorderThickness="0">
-            <ListBox.ItemTemplate>
-                <DataTemplate DataType="viewModels:MessageViewModel">
-                    <Border Classes="MessageBubble"
-                            Classes.Mine="{Binding IsMine}"
-                            Classes.Pending="{Binding IsPending}"
-                            Classes.Sent="{Binding IsSent}"
-                            Classes.Failed="{Binding IsFailed}">
-                        <StackPanel>
-                            <TextBlock Classes="Body" 
-           other:Linkifier.Text="{Binding Message.Text}"
-           other:Linkifier.Command="{Binding OpenLinkCommand}" />
-                            <TextBlock Classes="Time" Text="{Binding Message.Time, StringFormat=\{0:HH:mm\}}" />
-                        </StackPanel>
-                    </Border>
-                </DataTemplate>
-            </ListBox.ItemTemplate>
-        </ListBox>
-
-        <DockPanel Grid.Row="3" 
-                   Margin="8,0,8,8" 
-                   LastChildFill="True">
-            <Button Content="Send" 
-                    Command="{Binding SendCommand}" 
-                    DockPanel.Dock="Right" 
-                    Margin="8,0,0,0" 
-                    Padding="12,6" />
+        <Grid RowDefinitions="Auto, *, Auto">
             
-            <TextBox Text="{Binding InputText}" 
-                     PlaceholderText="Message"
-                     VerticalAlignment="Center">
-                <TextBox.KeyBindings>
-                    <KeyBinding Gesture="Enter" Command="{Binding SendCommand}"/>
-                </TextBox.KeyBindings>
-            </TextBox >
-                
-        </DockPanel>
-    </Grid>
+            <!-- Header (Spans edge-to-edge seamlessly) -->
+            <Border Grid.Row="0" 
+                    Background="{DynamicResource HeaderBg}" 
+                    Padding="16,14"
+                    BorderThickness="0,0,0,1"
+                    BorderBrush="{DynamicResource HeaderBorder}">
+                <TextBlock Text="{Binding OtherUser.Name}" 
+                           FontWeight="SemiBold" 
+                           FontSize="15"
+                           Foreground="{DynamicResource HeaderText}" />
+            </Border>
+
+            <!-- Chat Content Area (Contains the feed and the floating indicator overlay) -->
+            <Grid Grid.Row="1">
+                <!-- Chat Feed ListBox -->
+                <ListBox Classes="ChatFeed"
+                         ItemsSource="{Binding Messages}" 
+                         Background="Transparent"
+                         BorderThickness="0"
+                         Padding="16,12,16,42"> <!-- Bottom padding provides space below the last message so it isn't hidden by the typing bubble -->
+                    <ListBox.ItemTemplate>
+                        <DataTemplate DataType="viewModels:MessageViewModel">
+                            <Border Classes="MessageBubble"
+                                    Classes.Mine="{Binding IsMine}"
+                                    Classes.Pending="{Binding IsPending}"
+                                    Classes.Sent="{Binding IsSent}"
+                                    Classes.Failed="{Binding IsFailed}">
+                                <StackPanel>
+                                    <TextBlock Classes="Body" 
+                                               other:Linkifier.Text="{Binding Message.Text}"
+                                               other:Linkifier.Command="{Binding OpenLinkCommand}" />
+                                    <TextBlock Classes="Time" Text="{Binding Message.Time, StringFormat=\{0:HH:mm\}}" />
+                                </StackPanel>
+                            </Border>
+                        </DataTemplate>
+                    </ListBox.ItemTemplate>
+                </ListBox>
+
+                <!-- Floating Typing Overlay (Does not shift the message feed) -->
+                <Border HorizontalAlignment="Left"
+                        VerticalAlignment="Bottom"
+                        Margin="16,0,0,14"
+                        Padding="12,6"
+                        CornerRadius="14"
+                        Background="{DynamicResource TypingBg}"
+                        BorderBrush="{DynamicResource TypingBorder}"
+                        BorderThickness="1"
+                        IsVisible="{Binding IsOtherTyping}"
+                        BoxShadow="0 2 8 rgba(0, 0, 0, 0.08)">
+                    <StackPanel Orientation="Horizontal" Spacing="6">
+                        <Ellipse Width="6" Height="6" Fill="{DynamicResource TypingText}" Opacity="0.9" />
+                        <Ellipse Width="6" Height="6" Fill="{DynamicResource TypingText}" Opacity="0.6" />
+                        <Ellipse Width="6" Height="6" Fill="{DynamicResource TypingText}" Opacity="0.3" />
+                        <TextBlock Text="typing..." FontSize="11" Foreground="{DynamicResource TypingText}" VerticalAlignment="Center" Margin="2,0,0,0" />
+                    </StackPanel>
+                </Border>
+            </Grid>
+
+            <!-- Message Input Area -->
+            <Border Grid.Row="2"
+                    Background="{DynamicResource FooterBg}"
+                    Padding="12"
+                    BorderThickness="0,1,0,0"
+                    BorderBrush="{DynamicResource FooterBorder}">
+                <DockPanel LastChildFill="True">
+                    <Button Content="Send" 
+                            Command="{Binding SendCommand}" 
+                            Classes="SendButton"
+                            DockPanel.Dock="Right" 
+                            Margin="8,0,0,0" 
+                            Padding="16,8" />
+                    
+                    <TextBox Text="{Binding InputText}" 
+                             PlaceholderText="Write a message..."
+                             VerticalAlignment="Center">
+                        <TextBox.KeyBindings>
+                            <KeyBinding Gesture="Enter" Command="{Binding SendCommand}"/>
+                        </TextBox.KeyBindings>
+                    </TextBox>
+                </DockPanel>
+            </Border>
+        </Grid>
+    </Border>
    
     <UserControl.Styles>
-        <!-- ==================== BUBBLE BASE ==================== -->
+        
+        <!-- ==================== THEME OVERRIDES ==================== -->
+        
+        <!-- Blue Theme Accent override -->
+        <Style Selector="UserControl.BlueTheme">
+            <Style.Resources>
+                <SolidColorBrush x:Key="PanelBorder" Color="#CBD5E1" />
+                <SolidColorBrush x:Key="HeaderBg" Color="#2563EB" />
+                <SolidColorBrush x:Key="HeaderBorder" Color="#1D4ED8" />
+                <SolidColorBrush x:Key="HeaderText" Color="#FFFFFF" />
+                <SolidColorBrush x:Key="FooterBg" Color="#F8FAFC" />
+                <SolidColorBrush x:Key="FooterBorder" Color="#E2E8F0" />
+                <SolidColorBrush x:Key="ChatFeedBg" Color="#F1F5F9" />
+                
+                <SolidColorBrush x:Key="MineBg" Color="#2563EB" />
+                <SolidColorBrush x:Key="MineBorder" Color="#1D4ED8" />
+                
+                <SolidColorBrush x:Key="TypingBg" Color="#FFFFFF" />
+                <SolidColorBrush x:Key="TypingBorder" Color="#E2E8F0" />
+                <SolidColorBrush x:Key="TypingText" Color="#475569" />
+            </Style.Resources>
+        </Style>
+
+        <!-- Dark Theme Accent override -->
+        <Style Selector="UserControl.DarkTheme">
+            <Style.Resources>
+                <SolidColorBrush x:Key="PanelBorder" Color="#334155" />
+                <SolidColorBrush x:Key="HeaderBg" Color="#1E293B" />
+                <SolidColorBrush x:Key="HeaderBorder" Color="#334155" />
+                <SolidColorBrush x:Key="HeaderText" Color="#F8FAFC" />
+                <SolidColorBrush x:Key="FooterBg" Color="#1E293B" />
+                <SolidColorBrush x:Key="FooterBorder" Color="#334155" />
+                <SolidColorBrush x:Key="ChatFeedBg" Color="#0F172A" />
+
+                <SolidColorBrush x:Key="TypingBg" Color="#1E293B" />
+                <SolidColorBrush x:Key="TypingBorder" Color="#334155" />
+                <SolidColorBrush x:Key="TypingText" Color="#94A3B8" />
+
+                <SolidColorBrush x:Key="MineBg" Color="#0D9488" />
+                <SolidColorBrush x:Key="MineBorder" Color="#0F766E" />
+                <SolidColorBrush x:Key="MineText" Color="#FFFFFF" />
+                <SolidColorBrush x:Key="MineTimeText" Color="#99F6E4" />
+
+                <SolidColorBrush x:Key="OtherBg" Color="#1E293B" />
+                <SolidColorBrush x:Key="OtherBorder" Color="#334155" />
+                <SolidColorBrush x:Key="OtherText" Color="#F8FAFC" />
+                <SolidColorBrush x:Key="OtherTimeText" Color="#94A3B8" />
+
+                <SolidColorBrush x:Key="PendingBg" Color="#475569" />
+                <SolidColorBrush x:Key="PendingBorder" Color="#334155" />
+                <SolidColorBrush x:Key="PendingText" Color="#CBD5E1" />
+
+                <SolidColorBrush x:Key="FailedBg" Color="#7F1D1D" />
+                <SolidColorBrush x:Key="FailedBorder" Color="#B91C1C" />
+                <SolidColorBrush x:Key="FailedText" Color="#FEE2E2" />
+            </Style.Resources>
+        </Style>
+
+        <!-- ==================== BUBBLE STYLE BASE ==================== -->
         <Style Selector="Border.MessageBubble">
             <Setter Property="BorderThickness" Value="1" />
-            <Setter Property="CornerRadius" Value="8" />
-            <Setter Property="Padding" Value="10,8" />
+            <Setter Property="CornerRadius" Value="12" />
+            <Setter Property="Padding" Value="12,8" />
             <Setter Property="Margin" Value="0,4" />
-            <Setter Property="BoxShadow" Value="0 1 3 rgba(0,0,0,0.15)" />
-            <Setter Property="MaxWidth" Value="300" />
+            <Setter Property="BoxShadow" Value="0 1 2 rgba(0,0,0,0.05)" />
+            <Setter Property="MaxWidth" Value="280" />
         </Style>
         
         <!-- Alignment Styles -->
@@ -103,50 +213,105 @@
             <Setter Property="HorizontalAlignment" Value="Left" />
         </Style>
 
-        <!-- ==================== BUBBLE STATES ==================== -->
+        <!-- ==================== BUBBLE STATES & BRUSHES ==================== -->
+        
+        <!-- Pending State -->
         <Style Selector="Border.MessageBubble.Pending">
-            <Setter Property="Background" Value="{StaticResource PendingBgBrush}" />
-            <Setter Property="BorderBrush" Value="{StaticResource PendingBorderBrush}" />
-            <Setter Property="Opacity" Value="0.65" />
+            <Setter Property="Background" Value="{DynamicResource PendingBg}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource PendingBorder}" />
+            <Setter Property="Opacity" Value="0.7" />
+        </Style>
+        <Style Selector="Border.MessageBubble.Pending TextBlock">
+            <Setter Property="Foreground" Value="{DynamicResource PendingText}" />
         </Style>
 
+        <!-- Sent (Mine) State -->
         <Style Selector="Border.MessageBubble.Mine.Sent">
-            <Setter Property="Background" Value="{StaticResource MineSentBgBrush}" />
-            <Setter Property="BorderBrush" Value="{StaticResource MineSentBorderBrush}" />
+            <Setter Property="Background" Value="{DynamicResource MineBg}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource MineBorder}" />
+        </Style>
+        <Style Selector="Border.MessageBubble.Mine.Sent TextBlock.Body">
+            <Setter Property="Foreground" Value="{DynamicResource MineText}" />
+        </Style>
+        <Style Selector="Border.MessageBubble.Mine.Sent TextBlock.Time">
+            <Setter Property="Foreground" Value="{DynamicResource MineTimeText}" />
         </Style>
 
+        <!-- Sent (Other) State -->
         <Style Selector="Border.MessageBubble:not(.Mine).Sent">
-            <Setter Property="Background" Value="{StaticResource OtherSentBgBrush}" />
-            <Setter Property="BorderBrush" Value="{StaticResource OtherSentBorderBrush}" />
+            <Setter Property="Background" Value="{DynamicResource OtherBg}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource OtherBorder}" />
+        </Style>
+        <Style Selector="Border.MessageBubble:not(.Mine).Sent TextBlock.Body">
+            <Setter Property="Foreground" Value="{DynamicResource OtherText}" />
+        </Style>
+        <Style Selector="Border.MessageBubble:not(.Mine).Sent TextBlock.Time">
+            <Setter Property="Foreground" Value="{DynamicResource OtherTimeText}" />
         </Style>
 
+        <!-- Failed State -->
         <Style Selector="Border.MessageBubble.Mine.Failed">
-            <Setter Property="Background" Value="{StaticResource MineFailedBgBrush}" />
-            <Setter Property="BorderBrush" Value="{StaticResource MineFailedBorderBrush}" />
+            <Setter Property="Background" Value="{DynamicResource FailedBg}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource FailedBorder}" />
+        </Style>
+        <Style Selector="Border.MessageBubble.Mine.Failed TextBlock">
+            <Setter Property="Foreground" Value="{DynamicResource FailedText}" />
         </Style>
 
-        <!-- ==================== NESTED TEXT STYLES ==================== -->
-        <!-- These style the inner TextBlocks without cluttering the DataTemplate layout -->
-        <Style Selector="Border.MessageBubble TextBlock.Sender">
-            <Setter Property="Foreground" Value="Black" />
-            <Setter Property="FontWeight" Value="Bold" />
-            <Setter Property="FontSize" Value="13" />
+        <!-- ==================== HYPERLINK BUTTON CONTRAST STYLES ==================== -->
+        
+        <!-- Links on Mine message bubbles (usually dark backgrounds) -->
+        <Style Selector="Border.MessageBubble.Mine HyperlinkButton">
+            <Setter Property="Foreground" Value="{DynamicResource MineTimeText}" />
+        </Style>
+        <Style Selector="Border.MessageBubble.Mine HyperlinkButton:pointerover /template/ ContentPresenter">
+            <Setter Property="Foreground" Value="{DynamicResource MineText}" />
         </Style>
 
+        <!-- Links on Other message bubbles (light backgrounds by default) -->
+        <Style Selector="Border.MessageBubble:not(.Mine) HyperlinkButton">
+            <Setter Property="Foreground" Value="#2563EB" />
+        </Style>
+        <Style Selector="Border.MessageBubble:not(.Mine) HyperlinkButton:pointerover /template/ ContentPresenter">
+            <Setter Property="Foreground" Value="#1D4ED8" />
+        </Style>
+
+        <!-- Links on Other message bubbles in Dark Theme -->
+        <Style Selector="UserControl.DarkTheme Border.MessageBubble:not(.Mine) HyperlinkButton">
+            <Setter Property="Foreground" Value="#38BDF8" />
+        </Style>
+        <Style Selector="UserControl.DarkTheme Border.MessageBubble:not(.Mine) HyperlinkButton:pointerover /template/ ContentPresenter">
+            <Setter Property="Foreground" Value="#7DD3FC" />
+        </Style>
+
+        <!-- ==================== TEXT STYLES ==================== -->
         <Style Selector="Border.MessageBubble TextBlock.Body">
-            <Setter Property="Foreground" Value="Black" />
             <Setter Property="TextWrapping" Value="Wrap" />
-            <Setter Property="Margin" Value="0,2,0,4" />
+            <Setter Property="Margin" Value="0,0,0,2" />
         </Style>
 
         <Style Selector="Border.MessageBubble TextBlock.Time">
-            <Setter Property="FontSize" Value="10" />
-            <Setter Property="Foreground" Value="Gray" />
+            <Setter Property="FontSize" Value="9" />
             <Setter Property="HorizontalAlignment" Value="Right" />
         </Style>
 
-        <!-- ==================== CONTAINER STYLES ==================== -->
-        <!-- Only styles ListBoxItems within our ChatFeed ListBox, avoiding global side effects -->
+        <!-- ==================== CONTROLS POLISH ==================== -->
+        <Style Selector="TextBox">
+            <Setter Property="CornerRadius" Value="8" />
+        </Style>
+        
+        <Style Selector="Button.SendButton">
+            <Setter Property="CornerRadius" Value="8" />
+            <Setter Property="Background" Value="{DynamicResource MineBg}" />
+            <Setter Property="Foreground" Value="{DynamicResource MineText}" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+        </Style>
+        <Style Selector="Button.SendButton:pointerover /template/ ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource MineBorder}" />
+            <Setter Property="Foreground" Value="{DynamicResource MineText}" />
+        </Style>
+
+        <!-- ==================== LISTBOX OVERRIDES ==================== -->
         <Style Selector="ListBox.ChatFeed ListBoxItem">
             <Setter Property="Background" Value="Transparent" />
             <Setter Property="Padding" Value="0" />

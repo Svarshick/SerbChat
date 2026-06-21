@@ -2,7 +2,6 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-             xmlns:models="clr-namespace:SerbChat.Models"
              xmlns:viewModels="clr-namespace:SerbChat.ViewModels"
              mc:Ignorable="d" d:DesignWidth="400" d:DesignHeight="500"
              x:Class="SerbChat.Views.ChatPanel"
@@ -11,16 +10,26 @@
     <UserControl.Resources>
         <SolidColorBrush x:Key="ChatBackgroundBrush" Color="DarkGray" />
         <SolidColorBrush x:Key="HeaderBackgroundBrush" Color="DimGray" />
-        <SolidColorBrush x:Key="MessageBubbleBackgroundBrush" Color="LightGray" />
-        <SolidColorBrush x:Key="MessageBorderBrush" Color="DimGray" />
+        
+        <SolidColorBrush x:Key="PendingBgBrush" Color="#CCCCCC" />
+        <SolidColorBrush x:Key="PendingBorderBrush" Color="#A0A0A0" />
+
+        <SolidColorBrush x:Key="MineSentBgBrush" Color="White" />
+        <SolidColorBrush x:Key="MineSentBorderBrush" Color="#D9D9D9" />
+
+        <SolidColorBrush x:Key="OtherSentBgBrush" Color="#EAEAEA" />
+        <SolidColorBrush x:Key="OtherSentBorderBrush" Color="#D0D0D0" />
+
+        <SolidColorBrush x:Key="MineFailedBgBrush" Color="#FFE8E8" />
+        <SolidColorBrush x:Key="MineFailedBorderBrush" Color="#FCA5A5" />
     </UserControl.Resources>
-    
+
     <Grid RowDefinitions="Auto, Auto, *, Auto">
         <Border Grid.Row="0" 
                 Background="{StaticResource HeaderBackgroundBrush}" 
                 Padding="10,8"
                 CornerRadius="4,4,0,0">
-            <TextBlock Text="{Binding OtherUserModel.Name}" FontWeight="Bold" />
+            <TextBlock Text="{Binding OtherUser.Name}" FontWeight="Bold" />
         </Border>
 
         <TextBlock Grid.Row="1"
@@ -31,26 +40,22 @@
                    FontSize="12" />
         
         <ListBox Grid.Row="2" 
+                 Classes="ChatFeed"
                  ItemsSource="{Binding Messages}" 
                  Margin="8,0,8,8"
                  Background="{StaticResource ChatBackgroundBrush}"
                  BorderThickness="0">
             <ListBox.ItemTemplate>
-                <DataTemplate DataType="models:MessageModel">
-                    <Border Classes="MessageBubble">
+                <DataTemplate DataType="viewModels:MessageViewModel">
+                    <Border Classes="MessageBubble"
+                            Classes.Mine="{Binding IsMine}"
+                            Classes.Pending="{Binding IsPending}"
+                            Classes.Sent="{Binding IsSent}"
+                            Classes.Failed="{Binding IsFailed}">
                         <StackPanel>
-                            <TextBlock Text="{Binding Sender.Name}" 
-                                       Foreground="Black"
-                                       FontWeight="Bold" 
-                                       FontSize="13" />
-                            <TextBlock Text="{Binding Text}" 
-                                       Foreground="Black"
-                                       TextWrapping="Wrap" 
-                                       Margin="0,2,0,4" />
-                            <TextBlock Text="{Binding Time}" 
-                                       FontSize="10" 
-                                       Foreground="Gray" 
-                                       HorizontalAlignment="Right" />
+                            <TextBlock Classes="Sender" Text="{Binding Message.Sender.Name}" />
+                            <TextBlock Classes="Body" Text="{Binding Message.Text}" />
+                            <TextBlock Classes="Time" Text="{Binding Message.Time, StringFormat=\{0:HH:mm\}}" />
                         </StackPanel>
                     </Border>
                 </DataTemplate>
@@ -68,25 +73,88 @@
             
             <TextBox Text="{Binding InputText}" 
                      PlaceholderText="Message"
-                     VerticalAlignment="Center" />
+                     VerticalAlignment="Center">
+                <TextBox.KeyBindings>
+                    <KeyBinding Gesture="Enter" Command="{Binding SendCommand}"/>
+                </TextBox.KeyBindings>
+            </TextBox >
+                
         </DockPanel>
     </Grid>
-    
-    
+   
     <UserControl.Styles>
+        <!-- ==================== BUBBLE BASE ==================== -->
         <Style Selector="Border.MessageBubble">
-            <Setter Property="Background" Value="{StaticResource MessageBubbleBackgroundBrush}" />
-            <Setter Property="BorderBrush" Value="{StaticResource MessageBorderBrush}" />
             <Setter Property="BorderThickness" Value="1" />
-            <Setter Property="CornerRadius" Value="6" />
+            <Setter Property="CornerRadius" Value="8" />
             <Setter Property="Padding" Value="10,8" />
             <Setter Property="Margin" Value="0,4" />
-            <Setter Property="BoxShadow" Value="0 1 3 rgba(0,0,0,0.05)" /> <!-- subtle shadow -->
+            <Setter Property="BoxShadow" Value="0 1 3 rgba(0,0,0,0.15)" />
+            <Setter Property="MaxWidth" Value="300" />
         </Style>
         
-        <Style Selector="ListBoxItem">
+        <!-- Alignment Styles -->
+        <Style Selector="Border.MessageBubble.Mine">
+            <Setter Property="HorizontalAlignment" Value="Right" />
+        </Style>
+        <Style Selector="Border.MessageBubble:not(.Mine)">
+            <Setter Property="HorizontalAlignment" Value="Left" />
+        </Style>
+
+        <!-- ==================== BUBBLE STATES ==================== -->
+        <Style Selector="Border.MessageBubble.Pending">
+            <Setter Property="Background" Value="{StaticResource PendingBgBrush}" />
+            <Setter Property="BorderBrush" Value="{StaticResource PendingBorderBrush}" />
+            <Setter Property="Opacity" Value="0.65" />
+        </Style>
+
+        <Style Selector="Border.MessageBubble.Mine.Sent">
+            <Setter Property="Background" Value="{StaticResource MineSentBgBrush}" />
+            <Setter Property="BorderBrush" Value="{StaticResource MineSentBorderBrush}" />
+        </Style>
+
+        <Style Selector="Border.MessageBubble:not(.Mine).Sent">
+            <Setter Property="Background" Value="{StaticResource OtherSentBgBrush}" />
+            <Setter Property="BorderBrush" Value="{StaticResource OtherSentBorderBrush}" />
+        </Style>
+
+        <Style Selector="Border.MessageBubble.Mine.Failed">
+            <Setter Property="Background" Value="{StaticResource MineFailedBgBrush}" />
+            <Setter Property="BorderBrush" Value="{StaticResource MineFailedBorderBrush}" />
+        </Style>
+
+        <!-- ==================== NESTED TEXT STYLES ==================== -->
+        <!-- These style the inner TextBlocks without cluttering the DataTemplate layout -->
+        <Style Selector="Border.MessageBubble TextBlock.Sender">
+            <Setter Property="Foreground" Value="Black" />
+            <Setter Property="FontWeight" Value="Bold" />
+            <Setter Property="FontSize" Value="13" />
+        </Style>
+
+        <Style Selector="Border.MessageBubble TextBlock.Body">
+            <Setter Property="Foreground" Value="Black" />
+            <Setter Property="TextWrapping" Value="Wrap" />
+            <Setter Property="Margin" Value="0,2,0,4" />
+        </Style>
+
+        <Style Selector="Border.MessageBubble TextBlock.Time">
+            <Setter Property="FontSize" Value="10" />
+            <Setter Property="Foreground" Value="Gray" />
+            <Setter Property="HorizontalAlignment" Value="Right" />
+        </Style>
+
+        <!-- ==================== CONTAINER STYLES ==================== -->
+        <!-- Only styles ListBoxItems within our ChatFeed ListBox, avoiding global side effects -->
+        <Style Selector="ListBox.ChatFeed ListBoxItem">
             <Setter Property="Background" Value="Transparent" />
             <Setter Property="Padding" Value="0" />
+            <Setter Property="Focusable" Value="False" />
+        </Style>
+        <Style Selector="ListBox.ChatFeed ListBoxItem:pointerover /template/ ContentPresenter">
+            <Setter Property="Background" Value="Transparent" />
+        </Style>
+        <Style Selector="ListBox.ChatFeed ListBoxItem:selected /template/ ContentPresenter">
+            <Setter Property="Background" Value="Transparent" />
         </Style>
     </UserControl.Styles>
 

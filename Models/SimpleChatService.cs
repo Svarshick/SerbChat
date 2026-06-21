@@ -8,6 +8,7 @@ public class SimpleChatService : IChatService
     private readonly Random _random = new();
 
     public event EventHandler<MessageModel>? MessageReceived;
+    public event EventHandler<UserModel>? TypingNotificationReceived;
 
     public async Task SendMessageAsync(UserModel from, UserModel to, string text)
     {
@@ -21,5 +22,11 @@ public class SimpleChatService : IChatService
         };
         
         MessageReceived?.Invoke(this, response);
+    }
+    
+    public async Task SendTypingNotificationAsync(UserModel from, UserModel to)
+    {
+        TypingNotificationReceived?.Invoke(this, from);
+        await Task.CompletedTask;
     }
 }

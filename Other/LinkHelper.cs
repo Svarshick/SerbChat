@@ -11,6 +11,6 @@ public static class LinkHelper
     public static string ConvertLinks(string input)
     {
         if (string.IsNullOrEmpty(input)) return input;
-        return UrlRegex.Replace(input, "[Ссылка]");
+        return UrlRegex.Replace(input, "[Link]");
     }
 }

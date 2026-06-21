@@ -62,8 +62,14 @@ public partial class ChatPanelViewModel : ViewModelBase
         _typingCts = new CancellationTokenSource();
         var token = _typingCts.Token;
         IsOtherTyping = true;
-        await Task.Delay(1500, token);
-        IsOtherTyping = false;
+        try
+        {
+            await Task.Delay(1500, token);
+            IsOtherTyping = false;
+        }
+        catch (TaskCanceledException)
+        {
+        }
     }
     
     private async Task SendAsync()
